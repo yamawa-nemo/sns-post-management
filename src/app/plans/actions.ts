@@ -5,29 +5,38 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { contentPlans } from "@/db/schema";
 
+export type CreateContentPlanState = {
+  errors?: {
+    theme?: string;
+    memo?: string;
+  };
+  message?: string;
+};
+
 export async function createContentPlan(
+  _previousState: CreateContentPlanState,
   formData: FormData,
-): Promise<void> {
+): Promise<CreateContentPlanState> {
   const rawTheme = formData.get("theme");
   const rawMemo = formData.get("memo");
 
-  if (typeof rawTheme !== "string") {
-    throw new Error("Invalid theme");
-  }
+  const theme = typeof rawTheme === "string" ? rawTheme.trim() : "";
+  const memo = typeof rawMemo === "string" ? rawMemo.trim() || null : null;
 
-  if (rawMemo !== null && typeof rawMemo !== "string") {
-    throw new Error("Invalid memo");
-  }
+  const errors: CreateContentPlanState["errors"] = {};
 
-  const theme = rawTheme.trim();
-  const memo = rawMemo?.trim() || null;
-
-  if (theme.length === 0 || theme.length > 120) {
-    throw new Error("Theme must be between 1 and 120 characters");
+  if (theme.length === 0) {
+    errors.theme = "テーマは必須です";
+  } else if (theme.length > 120) {
+    errors.theme = "テーマは120文字以内で入力してください";
   }
 
   if (memo !== null && memo.length > 2000) {
-    throw new Error("Memo must be 2000 characters or fewer");
+    errors.memo = "メモは2000文字以内で入力してください";
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { errors };
   }
 
   await db.insert(contentPlans).values({
@@ -36,4 +45,8 @@ export async function createContentPlan(
   });
 
   revalidatePath("/plans");
+
+  return {
+    message: "コンテンツ企画を保存しました",
+  };
 }

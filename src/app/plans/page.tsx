@@ -3,7 +3,7 @@ import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { contentPlans } from "@/db/schema";
 
-import { createContentPlan } from "./actions";
+import { PlanForm } from "./PlanForm";
 
 export const dynamic = "force-dynamic";
 
@@ -17,38 +17,7 @@ export default async function PlansPage() {
     <main className="mx-auto min-h-screen w-full max-w-3xl px-6 py-12">
       <h1 className="text-3xl font-bold">コンテンツ企画</h1>
 
-      <form
-        action={createContentPlan}
-        className="mt-8 flex flex-col gap-4 rounded-xl border p-6"
-      >
-        <label className="flex flex-col gap-2">
-          <span className="font-medium">テーマ</span>
-          <input
-            type="text"
-            name="theme"
-            required
-            maxLength={120}
-            className="rounded-lg border px-3 py-2"
-          />
-        </label>
-
-        <label className="flex flex-col gap-2">
-          <span className="font-medium">メモ</span>
-          <textarea
-            name="memo"
-            rows={4}
-            maxLength={2000}
-            className="rounded-lg border px-3 py-2"
-          />
-        </label>
-
-        <button
-          type="submit"
-          className="rounded-lg bg-black px-4 py-2 text-white"
-        >
-          保存
-        </button>
-      </form>
+      <PlanForm />
 
       <section className="mt-10">
         <h2 className="text-xl font-semibold">登録済み企画</h2>
