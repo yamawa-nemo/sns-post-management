@@ -1,5 +1,6 @@
 "use server";
 
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
@@ -49,4 +50,23 @@ export async function createContentPlan(
   return {
     message: "コンテンツ企画を保存しました",
   };
+}
+
+export async function deleteContentPlan(formData: FormData): Promise<void> {
+  const rawId = formData.get("id");
+
+  if (typeof rawId !== "string" || rawId.length === 0) {
+    throw new Error("Invalid content plan ID");
+  }
+
+  const deletePlans = await db
+    .delete(contentPlans)
+    .where(eq(contentPlans.id, rawId))
+    .returning({ id: contentPlans.id });
+
+  if (deletePlans.length === 0) {
+    throw new Error("Content plan not found");
+  }
+
+  revalidatePath("/plans");
 }

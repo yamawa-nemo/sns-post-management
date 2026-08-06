@@ -3,6 +3,7 @@ import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { contentPlans } from "@/db/schema";
 
+import { DeletePlanButton } from "./DeletePlanButton";
 import { PlanForm } from "./PlanForm";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,8 @@ export default async function PlansPage() {
                     timeZone: "Asia/Tokyo",
                   })}
                 </time>
+
+                <DeletePlanButton id={plan.id} theme={plan.theme} />
               </li>
             ))}
           </ul>
