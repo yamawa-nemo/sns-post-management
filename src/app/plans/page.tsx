@@ -1,5 +1,7 @@
 import { desc } from "drizzle-orm";
 
+import Link from "next/link";
+
 import { db } from "@/db";
 import { contentPlans } from "@/db/schema";
 
@@ -37,13 +39,36 @@ export default async function PlansPage() {
                   </p>
                 )}
 
-                <time className="mt-3 block text-sm text-zinc-500">
-                  {plan.createdAt.toLocaleString("ja-JP", {
-                    timeZone: "Asia/Tokyo",
-                  })}
-                </time>
+                <div className="mt-3 space-y-1 text-sm text-zinc-500">
+                  <p>
+                    作成：
+                    <time dateTime={plan.createdAt.toISOString()}>
+                      {plan.createdAt.toLocaleString("ja-JP", {
+                        timeZone: "Asia/Tokyo",
+                      })}
+                    </time>
+                  </p>
 
-                <DeletePlanButton id={plan.id} theme={plan.theme} />
+                  <p>
+                    更新：
+                    <time dateTime={plan.updatedAt.toISOString()}>
+                      {plan.updatedAt.toLocaleString("ja-JP", {
+                        timeZone: "Asia/Tokyo",
+                      })}
+                    </time>
+                  </p>
+                </div>
+
+                <div className="mt-4 flex items-center gap-3">
+                  <Link
+                    href={`/plans/${plan.id}/edit`}
+                    className="rounded-lg border px-3 py-2 text-sm"
+                  >
+                    編集
+                  </Link>
+
+                  <DeletePlanButton id={plan.id} theme={plan.theme} />
+                </div>
               </li>
             ))}
           </ul>

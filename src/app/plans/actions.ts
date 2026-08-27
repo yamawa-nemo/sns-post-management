@@ -52,6 +52,14 @@ export async function createContentPlan(
   };
 }
 
+export type UpdateContentPlanState = {
+  errors?: {
+    theme?: string;
+    memo?: string;
+  };
+  message?: string;
+};
+
 export async function deleteContentPlan(formData: FormData): Promise<void> {
   const rawId = formData.get("id");
 
@@ -69,4 +77,60 @@ export async function deleteContentPlan(formData: FormData): Promise<void> {
   }
 
   revalidatePath("/plans");
+}
+
+export async function updateContentPlan(
+  _previousState: UpdateContentPlanState,
+  formData: FormData,
+): Promise<UpdateContentPlanState> {
+  const rawId = formData.get("id");
+  const rawTheme = formData.get("theme");
+  const rawMemo = formData.get("memo");
+
+  if (typeof rawId !== "string" || rawId.length === 0) {
+    throw new Error("Invalid content plan ID");
+  }
+
+  const theme = typeof rawTheme === "string" ? rawTheme.trim() : "";
+
+  const memo = typeof rawMemo === "string" ? rawMemo.trim() || null : null;
+
+  const errors: UpdateContentPlanState["errors"] = {};
+
+  if (theme.length === 0) {
+    errors.theme = "テーマは必須です";
+  } else if (theme.length > 120) {
+    errors.theme = "テーマは120文字以内で入力してください";
+  }
+
+  if (memo !== null && memo.length > 2000) {
+    errors.memo = "メモは2000文字以内で入力してください";
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { errors };
+  }
+
+  const updatedPlans = await db
+    .update(contentPlans)
+    .set({
+      theme,
+      memo,
+      updatedAt: new Date(),
+    })
+    .where(eq(contentPlans.id, rawId))
+    .returning({
+      id: contentPlans.id,
+    });
+
+  if (updatedPlans.length === 0) {
+    throw new Error("Content plan not found");
+  }
+
+  revalidatePath("/plans");
+  revalidatePath(`/plans/${rawId}/edit`);
+
+  return {
+    message: "コンテンツ企画を更新しました",
+  };
 }
